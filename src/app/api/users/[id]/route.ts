@@ -19,5 +19,26 @@ export async function GET(
 
   const { id } = await params;
 
-  return UserController.getUserById(id);
+  return UserController.getUserByExternalId(id);
 }
+
+export async function PUT(
+  _req: Request,
+  context: { params: Promise<{ id: string }> } 
+) {
+// unwrap the promise
+  const { params } =  context;
+  
+  if (!(await params)?.id) {
+    return new Response(
+      JSON.stringify({ message: "Missing user ID" }),
+      {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+  const { id } = await params;
+  return UserController.updateUser(_req, id);
+}
+

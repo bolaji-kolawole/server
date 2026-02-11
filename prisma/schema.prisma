@@ -23,8 +23,6 @@ model User {
   dob                     String?
   gender                  String?
   password                String
-  primaryPhoneId          String?
-  primaryAddressId        String?
   status                  String   @default("ACTIVATED")
   externalId              String   @unique
   emailVerified           Boolean  @default(false)

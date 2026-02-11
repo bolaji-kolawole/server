@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { UserService } from "../services/user.service";
 
 export class UserController {
+
   /**
    * GET /api/users
    */
@@ -26,17 +27,8 @@ export class UserController {
     try {
       const body = await req.json();
 
-      const {
-        firstName,
-        lastName,
-        otherNames,
-        email,
-        password,
-        gender,
-        dob,
-      } = body;
+      const { firstName, lastName, email, password } = body;
 
-      // ✅ basic validation
       if (!firstName || !lastName || !email || !password) {
         return NextResponse.json(
           { message: "Missing required fields" },
@@ -44,17 +36,10 @@ export class UserController {
         );
       }
 
-      const user = await UserService.createUser({
-        firstName,
-        lastName,
-        otherNames,
-        email,
-        password,
-        gender,
-        dob,
-      });
+      const user = await UserService.createUser(body);
 
       return NextResponse.json(user, { status: 201 });
+
     } catch (error) {
       console.error("Failed to create user:", error);
       return NextResponse.json(
@@ -65,12 +50,11 @@ export class UserController {
   }
 
   /**
-   * GET /api/users/:id
+   * GET /api/users/:externalId
    */
-  static async getUserById(id: string) {
+  static async getUserByExternalId(externalId: string) {
     try {
-
-      const user = await UserService.getUserByExternalId(id);
+      const user = await UserService.getUserByExternalId(externalId);
 
       if (!user) {
         return NextResponse.json(
@@ -81,7 +65,7 @@ export class UserController {
 
       return NextResponse.json(user);
     } catch (error) {
-      console.error(`Failed to fetch user with id ${id}:`, error);
+      console.error(`Failed to fetch user ${externalId}:`, error);
       return NextResponse.json(
         { message: "Failed to fetch user" },
         { status: 500 }
@@ -90,18 +74,18 @@ export class UserController {
   }
 
   /**
-   * PUT /api/users/:id
+   * PUT /api/users/:externalId
    */
-  static async updateUser(req: Request, id: string) {
+  static async updateUser(req: Request, externalId: string) {
     try {
-
       const body = await req.json();
 
-      const updatedUser = await UserService.updateUser(id, body);
+      const updatedUser =
+        await UserService.updateUserByExternalId(externalId, body);
 
       return NextResponse.json(updatedUser);
     } catch (error) {
-      console.error(`Failed to update user with id ${id}:`, error);
+      console.error(`Failed to update user ${externalId}:`, error);
       return NextResponse.json(
         { message: "Failed to update user" },
         { status: 500 }
@@ -110,15 +94,17 @@ export class UserController {
   }
 
   /**
-   * DELETE /api/users/:id
+   * DELETE /api/users/:externalId
    */
-  static async deleteUser(id: string) {
+  static async deleteUser(externalId: string) {
     try {
+      const deletedUser =
+        await UserService.deleteUserByExternalId(externalId);
 
-      const deletedUser = await UserService.deleteUser(id);
       return NextResponse.json(deletedUser);
+
     } catch (error) {
-      console.error(`Failed to delete user with id ${id}:`, error);
+      console.error(`Failed to delete user ${externalId}:`, error);
       return NextResponse.json(
         { message: "Failed to delete user" },
         { status: 500 }

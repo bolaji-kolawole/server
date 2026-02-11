@@ -78,6 +78,26 @@ export class UserService {
     }
   }
 
+  static async updateUserByExternalId(
+    externalId: string,
+    data: Partial<Omit<CreateUserRequest, "password" | "externalId">>
+  ): Promise<User> {
+    try {
+      return await prisma.user.update({
+        where: { externalId },
+        data: {
+          ...data,
+        },
+        select: userSelect,
+      });
+    } catch (error) {
+      console.error(
+        `Error updating user with externalId ${externalId}:`,
+        error
+      );
+      throw new Error("Could not update user");
+    }
+  }
 
   /**
    * Create a new user
@@ -135,4 +155,12 @@ export class UserService {
       throw new Error("Could not delete user");
     }
   }
+
+  static async deleteUserByExternalId(externalId: string) {
+    return prisma.user.delete({
+      where: { externalId },
+      select: userSelect,
+    });
+  }
+
 }
